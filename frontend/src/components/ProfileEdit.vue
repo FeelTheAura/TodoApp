@@ -7,6 +7,7 @@ import router from '@/router';
 import type { User } from '@/shared/interfaces';
 import { useUser } from '@/shared/stores';
 import FormInput from '@/components/forms/FormInput.vue';
+import { flashMessage } from '@smartweb/vue-flash-message';
 
 const userStore = useUser();
 const { currentUser } = userStore;
@@ -23,8 +24,19 @@ const onSubmit = async (formData: Record<string, any>) => {
     await userStore.updateCurrentUser(formData as User).then(() => {
       loading.value = false;
     });
+    flashMessage.show({
+      type: 'success',
+      title: 'Profil mis à jour',
+      text: 'Vos modifications ont été enregistrées.'
+    });
   } catch (e) {
     console.log(e);
+    flashMessage.show({
+      type: 'error',
+      title: 'Erreur',
+      text: "Les modifications n'ont pas pu être enregistrées."
+    });
+  } finally {
     loading.value = false;
   }
 };

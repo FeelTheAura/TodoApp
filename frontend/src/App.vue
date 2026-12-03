@@ -30,6 +30,7 @@ const isAuthenticated = computed(() => userStore.isAuthenticated);
         </div>
       </div>
     </main>
+    <FlashMessage position="right bottom" />
   </div>
 </template>
 
