@@ -227,13 +227,13 @@ Les comptes sont créés au début de chaque test.
 
 **Versions** : voir les versions communes.
 
-**Données de test** : utilisateur A, textes `Acheter du pain`, chaîne vide, 300 caractères sans espace, 300 caractères avec espaces, `<b>test</b>`.
+**Données de test** : utilisateur A, textes `Lancer des tomates sur Latif`, chaîne vide, 300 caractères sans espace, 300 caractères avec espaces, `<b>test</b>`.
 
 ### Tests unitaires
 
 | ID | Test | Résultat attendu | Bug |
 |---|---|---|---|
-| AJ-U01 | API : ajouter `Acheter du pain` avec un jeton valide | `200`, tâche en base, `completed` à `false`, `user_id` égal à l'id de A | |
+| AJ-U01 | API : ajouter `Lancer des tomates sur Latif` avec un jeton valide | `200`, tâche en base, `completed` à `false`, `user_id` égal à l'id de A | |
 | AJ-U02 | API : ajouter une tâche sans jeton | `401`, rien n'est créé | |
 | AJ-U03 | API : ajouter une tâche avec un texte vide | `400`, rien n'est créé | |
 | AJ-U04 | API : envoyer un `user_id` d'un autre utilisateur dans le corps | Ignoré, la tâche appartient à l'utilisateur du jeton | |
@@ -244,7 +244,7 @@ Les comptes sont créés au début de chaque test.
 
 | ID | Test | Résultat attendu | Bug |
 |---|---|---|---|
-| AJ-E01 | Ajouter `Acheter du pain` | La tâche apparaît dans la liste sans recharger la page | |
+| AJ-E01 | Ajouter `Lancer des tomates sur Latif` | La tâche apparaît dans la liste sans recharger la page | |
 | AJ-E02 | Ajouter une tâche de 300 caractères, avec et sans espaces, en 1440 px puis en 375 px | Le texte passe à la ligne, pas de défilement horizontal | P2 – texte trop long |
 | AJ-E03 | Ajouter `<b>test</b>` | Le texte s'affiche tel quel, sans être interprété comme du HTML | |
 
