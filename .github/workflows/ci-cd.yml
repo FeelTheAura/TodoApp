@@ -1,0 +1,233 @@
+name: CI/CD Todo App
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+env:
+  NODE_VERSION: 20
+  # Test database used by the backend tests and the E2E tests
+  DB_HOST: 127.0.0.1
+  DB_PORT: 3306
+  DB_USER: root
+  DB_PASSWORD: root
+  DB_NAME: todo_test
+
+jobs:
+  # Audit + lint, backend and frontend in parallel
+  quality:
+    name: ${{ matrix.check }} (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [backend, frontend]
+        check: [audit, lint]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm # caches ~/.npm, keyed on the lock file
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+
+      - name: npm audit
+        if: matrix.check == 'audit'
+        run: npm audit --audit-level=high
+
+      - name: Install dependencies
+        if: matrix.check == 'lint'
+        run: npm ci
+
+      - name: Lint
+        if: matrix.check == 'lint'
+        run: npm run lint
+
+  # Backend unit tests (Jest + Supertest) against a real MySQL
+  backend-test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: todo_test
+        ports:
+          - 3306:3306
+        # Wait until MySQL really accepts connections
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      # Create the tables
+      - name: Init database
+        run: mysql -h 127.0.0.1 -uroot -proot todo_test < ../database/init.sql
+
+      - name: Run tests
+        run: npm test
+
+  # Frontend E2E tests
+  e2e:
+    name: e2e (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        browser: [chrome, firefox, edge]
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: todo_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend
+        run: npm ci
+        working-directory: backend
+
+      - name: Init database
+        run: mysql -h 127.0.0.1 -uroot -proot todo_test < database/init.sql
+
+      # The official action installs the frontend, caches the Cypress binary,
+      # starts the API + the frontend, waits for them, then runs the tests
+      - name: Cypress run
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: frontend
+          browser: ${{ matrix.browser }}
+          start: npm run dev, npm --prefix ../backend start
+          wait-on: "http://localhost:5173, http://localhost:3000"
+          wait-on-timeout: 120
+
+  # Deployments (only if ALL previous jobs succeeded)
+  deploy-staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [quality, backend-test, e2e]
+    runs-on: ubuntu-latest
+    environment: staging # loads vars/secrets of staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Build the Vue app with the API URL of the target environment
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+        run: |
+          npm ci
+          npm run build
+
+      # Copy the backend sources and the built frontend to the server
+      - name: Copy files to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "backend,frontend/dist"
+          target: ${{ vars.DEPLOY_PATH }}
+          rm: false # keep the server-side .env file
+
+      # Install production dependencies and start the API with pm2
+      - name: Restart application
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ vars.DEPLOY_PATH }}/backend
+            npm ci --omit=dev
+            pm2 restart todo-staging \
+              || pm2 start npm --name todo-staging -- start
+            pm2 save
+  deploy-production:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [quality, backend-test, e2e]
+    runs-on: ubuntu-latest
+    environment: production # loads vars/secrets of production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Build the Vue app with the API URL of the target environment
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+        run: |
+          npm ci
+          npm run build
+
+      # Copy the backend sources and the built frontend to the server
+      - name: Copy files to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "backend,frontend/dist"
+          target: ${{ vars.DEPLOY_PATH }}
+          rm: false # keep the server-side .env file
+
+      # Install production dependencies and start the API with pm2
+      - name: Restart application
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ vars.DEPLOY_PATH }}/backend
+            npm ci --omit=dev
+            pm2 restart todo-production \
+              || pm2 start npm --name todo-production -- start
+            pm2 save
