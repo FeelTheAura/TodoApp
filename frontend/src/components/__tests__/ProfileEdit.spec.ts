@@ -23,6 +23,11 @@ vi.mock('@/shared/stores', () => ({
 }));
 vi.mock('@/router', () => ({ default: { push }, router: { push } }));
 
+// Le message de succès passe par le plugin flash message (<FlashMessage> global dans App.vue),
+// absent ici : sans ce faux, flashMessage.show plante dans jsdom
+const { show } = vi.hoisted(() => ({ show: vi.fn() }));
+vi.mock('@smartweb/vue-flash-message', () => ({ flashMessage: { show } }));
+
 const EXPECTED_TITLE = 'Mon profil';
 
 describe('Plan 3 – Gestion du profil (composants ProfileEdit et AppHeader)', () => {
@@ -66,13 +71,26 @@ describe('Plan 3 – Gestion du profil (composants ProfileEdit et AppHeader)', (
     });
 
     test('PR-U08 : clic sur "Modifier" avec des données valides → message de succès affiché', async () => {
+      // Un envoi en retard d'un test précédent peut arriver ici : seul celui de ce test aboutit
+      updateCurrentUser.mockImplementation((form: { name: string }) =>
+        form.name === 'Alice Martin' ? Promise.resolve(currentUser) : new Promise(() => {})
+      );
+
       await input('name').setValue('Alice Martin');
       await flushPromises();
       await submit();
 
       // Point de départ : le formulaire a bien été envoyé au store
-      expect(updateCurrentUser).toHaveBeenCalledTimes(1);
-      expect(wrapper.text()).toMatch(/succès|enregistré/i);
+      // (vee-validate attend quelques ms avant l'envoi : flushPromises seul ne suffit pas)
+      await vi.waitFor(() =>
+        expect(updateCurrentUser).toHaveBeenCalledWith(
+          expect.objectContaining({ name: 'Alice Martin' })
+        )
+      );
+
+      await vi.waitFor(() =>
+        expect(show).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }))
+      );
     });
 
     test('PR-U09 (titre) : le titre de la page profil affiche "Mon profil"', () => {
