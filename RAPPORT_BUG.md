@@ -2,7 +2,7 @@
 
 | Gravité | Priorité | Bug | État | Emplacement | Réglé |
 |---|---|---|---|---|---|
-| Critique | P0 | Les tâches peuvent encore être modifiées après la déconnexion | Assigné (David) | Accueil | ❌ Non |
+| Critique | P0 | Les tâches peuvent encore être modifiées après la déconnexion | Assigné (David) | Accueil | ✅ Oui |
 | Majeure | P1 | Après la déconnexion, la page des tâches reste affichée | Assigné (David) | Accueil | ✅ Oui |
 | Majeure | P1 | Aucune demande de confirmation lors de la suppression du compte | Assigné (Latif) | Mon profil | ✅ Oui |
 | Majeure | P1 | Les tâches d'un utilisateur ne sont pas supprimées de la base de données lors de la suppression de son compte | Assigné (David) | Mon profil | ❌ Non |

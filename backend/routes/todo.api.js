@@ -1,30 +1,25 @@
 const router = require("express").Router();
 const ObjectId = require('mongodb').ObjectId;
-const jsonwebtoken = require("jsonwebtoken");
 
 const TodoModel = require("../database/models/todo.model");
-const { keyPub } = require("../env/keys");
+const requireAuth = require("./auth.middleware");
+
+router.use(requireAuth);
 
 // create a new todo
 router.post("/add", async (req, res) => {
-  const token = req.cookies?.token;
-  if (token) {
-    const decodedToken = jsonwebtoken.verify(token, keyPub);
-    if(ObjectId.isValid(decodedToken.sub)) {
-      const body = req.body;
-      const todo = new TodoModel({
-        text: body.text,
-        completed: false,
-        user_id: new ObjectId(decodedToken.sub)
-      });
-      try {
-        await todo.save();
-        res.status(200).json(null);
-      } catch (err) {
-        console.error("CREATE TODO: ", err);
-        res.status(400).json("Erreur lors de la création du todo");
-      }
-    }
+  const body = req.body;
+  const todo = new TodoModel({
+    text: body.text,
+    completed: false,
+    user_id: req.userId
+  });
+  try {
+    await todo.save();
+    res.status(200).json(null);
+  } catch (err) {
+    console.error("CREATE TODO: ", err);
+    res.status(400).json("Erreur lors de la création du todo");
   }
 });
 
@@ -62,23 +57,17 @@ router.post("/:id", async (req, res) => {
 
 // get all todos of user
 router.get("/", async (req, res) => {
-  const token = req.cookies?.token;
-  if (token) {
-    const decodedToken = jsonwebtoken.verify(token, keyPub);
-    if(ObjectId.isValid(decodedToken.sub)) {
-      const query = { user_id: new ObjectId(decodedToken.sub) };
-      try {
-        const todos = await TodoModel.find(query).select("-__v").exec();
-        if (todos) {
-          res.status(200).json(todos);
-        } else {
-          res.status(404).json(null);
-        }
-      } catch (err) {
-        console.error("GET TODOS: ", err);
-        res.status(400).json(null);
-      }
+  const query = { user_id: req.userId };
+  try {
+    const todos = await TodoModel.find(query).select("-__v").exec();
+    if (todos) {
+      res.status(200).json(todos);
+    } else {
+      res.status(404).json(null);
     }
+  } catch (err) {
+    console.error("GET TODOS: ", err);
+    res.status(400).json(null);
   }
 });
 
