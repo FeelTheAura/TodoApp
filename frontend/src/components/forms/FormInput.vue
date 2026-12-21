@@ -18,10 +18,6 @@ const props = defineProps({
   label: {
     type: String,
     required: true
-  },
-  digitsOnly: {
-    type: Boolean,
-    default: false
   }
 });
 
@@ -35,14 +31,6 @@ const {
 } = useField(name, undefined, {
   initialValue: props.value
 });
-
-const onInput = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  if (props.digitsOnly) {
-    input.value = input.value.replace(/\D/g, '');
-  }
-  handleChange(input.value);
-};
 </script>
 
 <template>
@@ -57,8 +45,7 @@ const onInput = (event: Event) => {
     :value="inputValue"
     :name="name"
     :type="type"
-    @input="onInput"
-    :inputmode="digitsOnly ? 'numeric' : undefined"
+    @input="handleChange"
     @blur="handleBlur"
     class="border test-sm rounded-lg w-full p-2.5 block"
     :class="
