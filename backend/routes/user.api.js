@@ -42,7 +42,7 @@ router.delete("/delete", async (req, res) => {
     if(ObjectId.isValid(decodedToken.sub)) {
       const query = { _id: new ObjectId(decodedToken.sub) };
       try {
-        await TodoModel.deleteMany(query);
+        await TodoModel.deleteMany({ user_id: query._id });
         await UserModel.findOneAndDelete(query);
         res.status(200).json(null);
         res.clearCookie('token');
