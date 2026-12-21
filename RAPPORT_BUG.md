@@ -15,3 +15,13 @@
 | Mineure | P3 | Le champ "Lieu" accepte des chiffres | Assigné (Latif) | Mon profil | ❌ Non |
 | Mineure | P3 | Les bordures latérales du site ne s'étendent pas sur toute la hauteur de la page | Assigné (Latif) | Accueil | ✅ Oui |
 | Majeure | P3 | Le lien "Mot de passe oublié" ne fonctionne pas | Confirmé | Login | ❌ Non |
+| Mineure | P3 | Quand l'email est déjà utilisé, le message d'erreur contient une faute : "exist déjà!" au lieu de "existe déjà" | Confirmé | Signup | ❌ Non |
+| Critique | P0 | À la connexion, le message d'erreur n'est pas le même selon que l'email existe ou non, ce qui permet de savoir si un compte existe | Confirmé | Login | ❌ Non |
+| Critique | P0 | Un utilisateur connecté peut cocher ou supprimer les tâches d'un autre utilisateur | Confirmé | Accueil | ❌ Non |
+| Critique | P0 | En appelant directement le serveur, on peut changer le texte d'une tâche ou l'attribuer à un autre utilisateur | Confirmé | Accueil | ❌ Non |
+| Majeure | P2 | Sans être connecté, l'ajout d'une tâche ne reçoit jamais de réponse du serveur | Confirmé | Accueil | ❌ Non |
+| Majeure | P2 | La modification d'une tâche avec un identifiant invalide ne reçoit jamais de réponse du serveur | Confirmé | Accueil | ❌ Non |
+| Majeure | P2 | La modification d'une tâche qui n'existe pas est signalée comme réussie au lieu de renvoyer une erreur | Confirmé | Accueil | ❌ Non |
+| Critique | P0 | En appelant directement le serveur, on peut changer l'email et le mot de passe d'un compte sans vérification, et le nouveau mot de passe est enregistré en clair | Confirmé | Mon profil | ❌ Non |
+| Majeure | P2 | Sans être connecté, la lecture, la modification et la suppression du profil ne reçoivent jamais de réponse du serveur | Confirmé | Mon profil | ❌ Non |
+| Critique | P0 | La suppression d'un compte fait planter le serveur, qui devient indisponible pour tous les utilisateurs | Confirmé | Mon profil | ❌ Non |
