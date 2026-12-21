@@ -68,7 +68,7 @@ const location = computed(() => currentUser?.location);
           <FormInput name="address" :value="address" type="text" label="Adresse" />
         </div>
         <div class="col-span col-start-1">
-          <FormInput name="zip" :value="zip" type="text" label="NPA" />
+          <FormInput name="zip" :value="zip" type="text" label="NPA" digits-only />
         </div>
         <div class="col-span-3">
           <FormInput name="location" :value="location" type="text" label="Lieu" />
