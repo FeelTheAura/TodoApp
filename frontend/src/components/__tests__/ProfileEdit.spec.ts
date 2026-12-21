@@ -57,7 +57,7 @@ describe('Plan 3 – Gestion du profil (composants ProfileEdit et AppHeader)', (
       await flushPromises();
       await submit();
 
-      expect(errorOf('zip')).not.toBe('');
+      await vi.waitFor(() => expect(errorOf('zip')).not.toBe(''));
       expect(updateCurrentUser).not.toHaveBeenCalled();
     });
 
@@ -66,7 +66,7 @@ describe('Plan 3 – Gestion du profil (composants ProfileEdit et AppHeader)', (
       await flushPromises();
       await submit();
 
-      expect(errorOf('location')).not.toBe('');
+      await vi.waitFor(() => expect(errorOf('location')).not.toBe(''));
       expect(updateCurrentUser).not.toHaveBeenCalled();
     });
 
