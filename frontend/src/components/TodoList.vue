@@ -71,7 +71,7 @@ const deleteTodoItem = async (id: any) => {
             </div>
           </li>
           <li
-            class="flex items-center justify-between py-4 pr-5 text-lg text-white leading-6"
+            class="flex items-center justify-between py-4 pr-5 text-lg text-gray-900 dark:text-white leading-6"
             v-if="todoStore.allTodo && todoStore.allTodo.length === 0"
           >
             Aucune tâche ...
