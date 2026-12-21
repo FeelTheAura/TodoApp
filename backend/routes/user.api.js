@@ -61,6 +61,10 @@ router.patch("/edit", async (req, res) => {
   if (token) {
     const decodedToken = jsonwebtoken.verify(token, keyPub);
     if(ObjectId.isValid(decodedToken.sub)) {
+      // String() : un nombre serait converti en texte par Mongoose
+      if (/\d/.test(String(body.location ?? ""))) {
+        return res.status(400).json("Le lieu ne doit pas contenir de chiffres");
+      }
       const query = { _id: new ObjectId(decodedToken.sub) };
       const updates = {
         $set: body
