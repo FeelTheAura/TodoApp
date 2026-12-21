@@ -15,7 +15,14 @@ const { currentUser } = userStore;
 const loading = ref(false);
 
 const schema = Yup.object().shape({
-  name: Yup.string().required('Vous devez renseigner ce champ')
+  name: Yup.string().required('Vous devez renseigner ce champ'),
+  // Facultatif : vide ou null (valeur renvoyée par l'API quand le NPA a été effacé)
+  zip: Yup.string()
+    .nullable()
+    .matches(/^\d+$/, {
+      message: 'Le NPA ne doit contenir que des chiffres',
+      excludeEmptyString: true
+    })
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -83,7 +90,7 @@ const location = computed(() => currentUser?.location);
           <FormInput name="address" :value="address" type="text" label="Adresse" />
         </div>
         <div class="col-span col-start-1">
-          <FormInput name="zip" :value="zip" type="text" label="NPA" digits-only />
+          <FormInput name="zip" :value="zip" type="text" label="NPA" />
         </div>
         <div class="col-span-3">
           <FormInput name="location" :value="location" type="text" label="Lieu" />
