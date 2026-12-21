@@ -22,6 +22,14 @@ const schema = Yup.object().shape({
     .matches(/^\d+$/, {
       message: 'Le NPA ne doit contenir que des chiffres',
       excludeEmptyString: true
+    }),
+  // Facultatif : lettres (accents compris), espaces, tirets, apostrophes, points et parenthèses
+  location: Yup.string()
+    .nullable()
+    .matches(/^[\p{L}\p{M}\s'’.()-]+$/u, {
+      message:
+        'Le lieu ne doit contenir que des lettres, espaces, tirets, apostrophes, points et parenthèses',
+      excludeEmptyString: true
     })
 });
 
