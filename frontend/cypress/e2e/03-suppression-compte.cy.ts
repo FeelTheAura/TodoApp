@@ -41,7 +41,7 @@ describe('E2E-03 – Account creation, login, todo, account deletion', () => {
     cy.get('input[name="email"]').type(email);
     cy.get('input[name="password"]').type(password);
     cy.contains('button', 'Connecter').click();
-    cy.contains('Utilisateur non trouvé').should('be.visible');
+    cy.contains('Email ou mot de passe incorrect').should('be.visible');
     cy.location('pathname').should('eq', '/login');
   });
 });
