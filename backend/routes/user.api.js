@@ -66,8 +66,15 @@ router.patch("/edit", async (req, res) => {
         return res.status(400).json("Le lieu ne doit pas contenir de chiffres");
       }
       const query = { _id: new ObjectId(decodedToken.sub) };
+      // Seuls ces champs sont modifiables : tout autre champ envoyé (email, password...) est ignoré
+      const fields = {};
+      for (const field of ["name", "address", "zip", "location"]) {
+        if (body[field] !== undefined) {
+          fields[field] = body[field];
+        }
+      }
       const updates = {
-        $set: body
+        $set: fields
       };
       try {
         let result = await UserModel.findOneAndUpdate(
