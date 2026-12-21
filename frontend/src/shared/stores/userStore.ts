@@ -41,7 +41,7 @@ export const useUser = defineStore('user', {
       });
     },
     async logout() {
-      logout();
+      await logout();
       this.currentUser = null;
       router.push({ path: '/login' });
     },

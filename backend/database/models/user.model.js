@@ -13,7 +13,12 @@ const userSchema = mongoose.Schema({
     name: String,
     address: String,
     zip: Number,
-    location: String
+    location: String,
+    tokenVersion: {
+        type: Number,
+        default: 0,
+        select: false,
+    },
 });
 
 const UserModel = mongoose.model('user', userSchema);

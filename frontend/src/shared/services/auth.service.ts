@@ -20,7 +20,8 @@ export async function login(loginForm: LoginForm): Promise<User> {
 }
 
 // logout user
-export function logout() {
+export async function logout() {
+  await fetch(`${BASE_URL}/logout`, { method: 'POST' });
   document.cookie = 'token=; Max-Age=0';
   router.push({ path: '/login' });
 }
