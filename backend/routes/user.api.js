@@ -53,7 +53,7 @@ router.post("/add", async (req, res) => {
 router.delete("/delete", requireAuth, async (req, res) => {
   const query = { _id: req.userId };
   try {
-    await TodoModel.deleteMany(query);
+    await TodoModel.deleteMany({ user_id: req.userId });
     await UserModel.findOneAndDelete(query);
     res.clearCookie('token');
     res.status(200).json(null);
