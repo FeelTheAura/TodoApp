@@ -2,6 +2,7 @@ import './assets/base.scss';
 
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
+import FlashMessage  from '@smartweb/vue-flash-message';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 
 import App from './App.vue';
@@ -12,5 +13,6 @@ const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);
 app.use(pinia);
 app.use(router);
+app.use(FlashMessage)
 
 app.mount('#app');
