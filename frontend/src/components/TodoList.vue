@@ -51,7 +51,7 @@ const deleteTodoItem = async (id: any) => {
                 class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
               />
               <div class="ml-4 flex min-w-0 flex-1 gap-2">
-                <label :for="todo._id" class="m-0">{{ todo.text }}</label>
+                <label :for="todo._id" class="m-0 min-w-0 break-words">{{ todo.text }}</label>
               </div>
             </div>
             <div class="ml-4 flex-shrink-0">
@@ -71,7 +71,7 @@ const deleteTodoItem = async (id: any) => {
             </div>
           </li>
           <li
-            class="flex items-center justify-between py-4 pr-5 text-lg text-white leading-6"
+            class="flex items-center justify-between py-4 pr-5 text-lg text-gray-900 dark:text-white leading-6"
             v-if="todoStore.allTodo && todoStore.allTodo.length === 0"
           >
             Aucune tâche ...

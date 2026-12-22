@@ -7,13 +7,30 @@ import router from '@/router';
 import type { User } from '@/shared/interfaces';
 import { useUser } from '@/shared/stores';
 import FormInput from '@/components/forms/FormInput.vue';
+import { flashMessage } from '@smartweb/vue-flash-message';
+import { ShareIcon } from '@heroicons/vue/24/outline';
 
 const userStore = useUser();
 const { currentUser } = userStore;
 const loading = ref(false);
 
 const schema = Yup.object().shape({
-  name: Yup.string().required('Vous devez renseigner ce champ')
+  name: Yup.string().required('Vous devez renseigner ce champ'),
+  // Facultatif : vide ou null (valeur renvoyée par l'API quand le NPA a été effacé)
+  zip: Yup.string()
+    .nullable()
+    .matches(/^\d+$/, {
+      message: 'Le NPA ne doit contenir que des chiffres',
+      excludeEmptyString: true
+    }),
+  // Facultatif : lettres (accents compris), espaces, tirets, apostrophes, points et parenthèses
+  location: Yup.string()
+    .nullable()
+    .matches(/^[\p{L}\p{M}\s'’.()-]+$/u, {
+      message:
+        'Le lieu ne doit contenir que des lettres, espaces, tirets, apostrophes, points et parenthèses',
+      excludeEmptyString: true
+    })
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -23,8 +40,19 @@ const onSubmit = async (formData: Record<string, any>) => {
     await userStore.updateCurrentUser(formData as User).then(() => {
       loading.value = false;
     });
+    flashMessage.show({
+      type: 'success',
+      title: 'Profil mis à jour',
+      text: 'Vos modifications ont été enregistrées.'
+    });
   } catch (e) {
     console.log(e);
+    flashMessage.show({
+      type: 'error',
+      title: 'Erreur',
+      text: "Les modifications n'ont pas pu être enregistrées."
+    });
+  } finally {
     loading.value = false;
   }
 };
@@ -38,6 +66,8 @@ const onDelete = async () => {
     console.log(e);
   }
 };
+
+const showDeleteModal = ref(false);
 
 const name = computed(() => currentUser?.name);
 const address = computed(() => currentUser?.address);
@@ -53,7 +83,7 @@ const location = computed(() => currentUser?.location);
       <h1
         class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white"
       >
-        Mon Profile
+        Mon profil
       </h1>
       <p class="text-left mt-2 text-lg text-gray-400">{{ currentUser?.email }}</p>
       <Form
@@ -83,7 +113,7 @@ const location = computed(() => currentUser?.location);
           <div class="or"><span>ou</span></div>
           <p class="text-center text-sm text-gray-500">
             <a
-              @click="onDelete"
+              @click.prevent="showDeleteModal = true"
               href="#"
               class="font-semibold leading-6 text-rose-500 hover:text-rose-400"
               >Supprimer votre compte</a
@@ -91,6 +121,34 @@ const location = computed(() => currentUser?.location);
           </p>
         </div>
       </Form>
+      <div
+        v-if="showDeleteModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+        @click.self="showDeleteModal = false"
+      >
+        <div class="w-full max-w-sm mx-4 p-6 bg-white rounded-lg shadow dark:bg-gray-800">
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white">Confirmer la suppression</h3>
+          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            Es-tu sûr de vouloir supprimer ce compte ? Cette action est irréversible.
+          </p>
+          <div class="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              @click="showDeleteModal = false"
+              class="px-4 py-2 text-sm rounded-lg bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:text-white"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              @click="onDelete"
+              class="px-4 py-2 text-sm rounded-lg text-white bg-rose-600 hover:bg-rose-700"
+            >
+              Supprimer définitivement
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
