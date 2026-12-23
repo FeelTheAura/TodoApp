@@ -4,7 +4,7 @@
 **Auteurs** : Latif Krasniqi, David Sottas\
 **Date** : 23.12.2026\
 **Dépôt** : https://github.com/FeelTheAura/TodoApp\
-**Version testée** : branche `main`, commit `d0cee65`
+**Version testée** : branche `main`, le 23.12.2026
 
 ## Sommaire
 
@@ -161,11 +161,11 @@ Pour chaque bug, on écrit d'abord un test qui échoue. On corrige, et le test d
 
 ### d.4 Environnements
 
-| Environnement     | Objectif                   | Contenu                                        | Accès                     | État              |
-| ----------------- | -------------------------- | ---------------------------------------------- | ------------------------- | ----------------- |
-| Local             | Développer et tester       | Backend, MongoDB en mémoire, `vite`            | Chaque développeur        | En place          |
-| CI                | Tester chaque pull request | Jest, Vitest, Cypress sur 3 navigateurs        | Équipe, sur GitHub        | En place (PR #49) |
-| Recette (staging) | Valider avant livraison    | Build de production, base définie par `DB_URL` | Réseau interne, port 3001 | En place          |
+| Environnement     | Objectif                   | Contenu                                        | Accès                     | État     |
+| ----------------- | -------------------------- | ---------------------------------------------- | ------------------------- | -------- |
+| Local             | Développer et tester       | Backend, MongoDB en mémoire, `vite`            | Chaque développeur        | En place |
+| CI                | Tester chaque pull request | Jest, Vitest, Cypress sur 3 navigateurs        | Équipe, sur GitHub        | En place |
+| Recette (staging) | Valider avant livraison    | Build de production, base définie par `DB_URL` | Réseau interne, port 3001 | En place |
 
 ### d.5 Configuration
 
@@ -201,7 +201,7 @@ Pour chaque bug, on écrit d'abord un test qui échoue. On corrige, et le test d
 | mongodb-memory-server             | 10.1.2           | Vitest / @vue/test-utils | 2.1.3 / 2.4.6  |
 | jsonwebtoken / cookie-parser      | 9.0.2 / 1.4.7    | Cypress                  | 13.15.0        |
 
-Ce sont les versions du commit testé, `d0cee65`. La PR #49, fusionnée ensuite, a mis à jour certaines dépendances, dont Cypress 16.4.0, Mongoose 9.13.6 et Vue 3.5.46.
+Ce sont les versions utilisées pendant la campagne de test. La mise en place de la CI/CD a ensuite mis à jour certaines dépendances, dont Cypress 16.4.0, Mongoose 9.13.6 et Vue 3.5.46.
 
 ### d.8 Données de test communes
 
@@ -444,13 +444,13 @@ cd frontend && npm run build-only && npm run test:e2e         # terminal 2
 
 ### g.1 Tests unitaires
 
-| Campagne            | Version   | Backend | Frontend | Total       |
-| ------------------- | --------- | ------- | -------- | ----------- |
-| 1. Code de départ   | `547bfe6` | 11 / 31 | 9 / 15   | **20 / 46** |
-| 2. Le 21.12 au soir | `168d380` | 23 / 31 | 15 / 15  | **38 / 46** |
-| 3. Le 23.12         | `d0cee65` | 31 / 31 | 15 / 15  | **46 / 46** |
+| Campagne            | Backend | Frontend | Total       |
+| ------------------- | ------- | -------- | ----------- |
+| 1. Code de départ   | 11 / 31 | 9 / 15   | **20 / 46** |
+| 2. Le 21.12 au soir | 23 / 31 | 15 / 15  | **38 / 46** |
+| 3. Le 23.12         | 31 / 31 | 15 / 15  | **46 / 46** |
 
-Les 26 échecs de la première campagne étaient attendus : les tests font ressortir les bugs connus, et 10 nouveaux au passage. Le 21.12 au soir, il restait 8 échecs, sur AUTH-U03, GT-U03, GT-U04, GT-U05 et GT-U07. Il n'y en a plus aucun le 23.12, et la CI donne aussi 46 / 46 après la fusion de la PR #49.
+Les 26 échecs de la première campagne étaient attendus : les tests font ressortir les bugs connus, et 10 nouveaux au passage. Le 21.12 au soir, il restait 8 échecs, sur AUTH-U03, GT-U03, GT-U04, GT-U05 et GT-U07. Il n'y en a plus aucun le 23.12, et la CI donne aussi 46 / 46 sur la branche `main`.
 
 ### g.2 Les tests font-ils ressortir les bugs ?
 
@@ -466,15 +466,15 @@ Pour B02, le scénario E2E-02 s'arrêtait d'abord sur la faute « Déconnection 
 
 ### g.3 Tests E2E
 
-| Version             | Navigateur   | Cypress | Lieu                                                                  | Résultat              |
-| ------------------- | ------------ | ------- | --------------------------------------------------------------------- | --------------------- |
-| Départ (`359fbea`)  | Electron 118 | 13.15.0 | Local                                                                 | **0 / 3**             |
-| `main` (`d0cee65`)  | Electron 118 | 13.15.0 | Local                                                                 | **3 / 3**             |
-| `main` (`d0cee65`)  | Chrome 159   | 16.4.0  | Local                                                                 | 2 / 3 (E2E-01 échoue) |
-| `main` (`d0cee65`)  | Firefox 162  | 16.4.0  | Local                                                                 | 2 / 3 (E2E-01 échoue) |
-| `ci/cd` (`95f066e`) | Chrome 159   | 16.4.0  | [CI](https://github.com/FeelTheAura/TodoApp/actions/runs/51307224314) | **3 / 3**             |
-| `ci/cd` (`95f066e`) | Firefox 162  | 16.4.0  | CI                                                                    | **3 / 3**             |
-| `ci/cd` (`95f066e`) | Edge 159     | 16.4.0  | CI                                                                    | **3 / 3**             |
+| Version | Navigateur   | Cypress | Lieu                                                                  | Résultat              |
+| ------- | ------------ | ------- | --------------------------------------------------------------------- | --------------------- |
+| Départ  | Electron 118 | 13.15.0 | Local                                                                 | **0 / 3**             |
+| `main`  | Electron 118 | 13.15.0 | Local                                                                 | **3 / 3**             |
+| `main`  | Chrome 159   | 16.4.0  | Local                                                                 | 2 / 3 (E2E-01 échoue) |
+| `main`  | Firefox 162  | 16.4.0  | Local                                                                 | 2 / 3 (E2E-01 échoue) |
+| `ci/cd` | Chrome 159   | 16.4.0  | [CI](https://github.com/FeelTheAura/TodoApp/actions/runs/51307224314) | **3 / 3**             |
+| `ci/cd` | Firefox 162  | 16.4.0  | CI                                                                    | **3 / 3**             |
+| `ci/cd` | Edge 159     | 16.4.0  | CI                                                                    | **3 / 3**             |
 
 La branche `ci/cd` contenait tout `main`, plus le workflow et des mises à jour de dépendances. Depuis sa fusion, les E2E ont encore réussi sur les trois navigateurs dans les trois exécutions suivantes sur `main`.
 
@@ -484,7 +484,7 @@ E2E-01 est instable : relancé en local, il n'a réussi que 11 fois sur 14. Il r
 cy.contains("Profil mis à jour").should("be.visible"); // avant cy.reload()
 ```
 
-Nous avons aussi eu un problème de version : Cypress 13.15.0 n'arrivait pas à piloter Chrome 159 et Firefox 162. Avec Cypress 16.4.0, installé par la PR #49, ça marche.
+Nous avons aussi eu un problème de version : Cypress 13.15.0 n'arrivait pas à piloter Chrome 159 et Firefox 162. Avec Cypress 16.4.0, installé avec la CI/CD, ça marche.
 
 ### g.4 Contrôles visuels
 
@@ -502,7 +502,7 @@ Nous les avons faits le 23.12 dans Chrome 159, une fois sur le code de départ e
 
 ### g.5 Couverture du code
 
-Ces chiffres concernent les tests unitaires, sur `d0cee65` :
+Ces chiffres concernent les tests unitaires, au 23.12 :
 
 | Partie                    | Instructions   | Branches    | Fonctions   | Lignes      |
 | ------------------------- | -------------- | ----------- | ----------- | ----------- |
@@ -527,32 +527,32 @@ Côté backend, `index.js` et `database/index.js` ne sont pas chargés par les t
 
 ### h.1 Liste des corrections
 
-| Bug | Correction                                                                 | Commit                          | PR       | Vérifié par              |
-| --- | -------------------------------------------------------------------------- | ------------------------------- | -------- | ------------------------ |
-| B01 | Jeton contrôlé sur toutes les routes des tâches et annulé à la déconnexion | `b412422`                       | #42      | AUTH-U03, GT-U01, GT-U02 |
-| B02 | Le lien de déconnexion ne bloque plus la redirection                       | `26a50b9`                       | #41      | E2E-01, E2E-02           |
-| B03 | Fenêtre de confirmation                                                    | `263b80a`                       | #26      | E2E-03                   |
-| B04 | Tâches supprimées avec `user_id` au lieu de `_id`                          | `3b4c48f`                       | #40      | PR-U06                   |
-| B05 | Validation du NPA avec message d'erreur                                    | `7b0569c`, `3ba62bb`, `2dd32a0` | #23, #29 | PR-U07                   |
-| B06 | Message « Profil mis à jour »                                              | `f087a07`                       | #25      | PR-U08                   |
-| B07 | Couleur du texte selon le thème                                            | `9ad6931`                       | #39      | GT-M01                   |
-| B08 | Retour à la ligne des textes longs                                         | `7e5cff5`                       | #38      | AJ-E02                   |
-| B09 | Message corrigé : 8 caractères                                             | `bb024fb`                       | #43      | SU-U04                   |
-| B10 | « Mon profil »                                                             | `64db505`                       | #37      | PR-U09                   |
-| B11 | Chiffres refusés dans le lieu (frontend et backend)                        | `12554b7`                       | #30      | PR-U03, PR-U07           |
-| B12 | Fond sur toute la hauteur (`min-h-screen`)                                 | `8a743d5`                       | #22      | GT-M02                   |
-| B14 | « existe déjà »                                                            | `8748ff5`                       | #36      | SU-U02                   |
-| B15 | Même message pour les deux erreurs de connexion                            | `ac53ba7`                       | #34      | AUTH-U02                 |
-| B16 | Contrôle du propriétaire, sinon `403`                                      | `2584207`                       | #44      | GT-U03, GT-U04           |
-| B17 | Seul `completed` est modifiable                                            | `3658386`                       | #45      | GT-U05                   |
-| B18 | Réponse `401` sans jeton                                                   | `b412422`                       | #42      | AJ-U02                   |
-| B19 | Réponse `400` si l'identifiant est invalide                                | `ff9a649`                       | #46      | GT-U07                   |
-| B20 | Réponse `404` si la tâche n'existe pas                                     | `79f24f9`                       | #47      | GT-U07                   |
-| B21 | Seuls nom, adresse, NPA et lieu sont modifiables                           | `d8b1a92`                       | #32      | PR-U04                   |
-| B22 | Réponse `401` sans jeton sur le profil                                     | `1785e97`                       | #35      | PR-U05                   |
-| B23 | Cookie effacé avant l'envoi de la réponse                                  | `e184cab`                       | #33      | PR-U06                   |
-| B24 | « Déconnexion »                                                            | `6ed3460`                       | #48      | E2E-01, E2E-02           |
-| B25 | Retour sur `/login` après la suppression                                   | `ba9bc6c`                       | #48      | E2E-03                   |
+| Bug | Correction                                                                 | Vérifié par              |
+| --- | -------------------------------------------------------------------------- | ------------------------ |
+| B01 | Jeton contrôlé sur toutes les routes des tâches et annulé à la déconnexion | AUTH-U03, GT-U01, GT-U02 |
+| B02 | Le lien de déconnexion ne bloque plus la redirection                       | E2E-01, E2E-02           |
+| B03 | Fenêtre de confirmation                                                    | E2E-03                   |
+| B04 | Tâches supprimées avec `user_id` au lieu de `_id`                          | PR-U06                   |
+| B05 | Validation du NPA avec message d'erreur                                    | PR-U07                   |
+| B06 | Message « Profil mis à jour »                                              | PR-U08                   |
+| B07 | Couleur du texte selon le thème                                            | GT-M01                   |
+| B08 | Retour à la ligne des textes longs                                         | AJ-E02                   |
+| B09 | Message corrigé : 8 caractères                                             | SU-U04                   |
+| B10 | « Mon profil »                                                             | PR-U09                   |
+| B11 | Chiffres refusés dans le lieu (frontend et backend)                        | PR-U03, PR-U07           |
+| B12 | Fond sur toute la hauteur (`min-h-screen`)                                 | GT-M02                   |
+| B14 | « existe déjà »                                                            | SU-U02                   |
+| B15 | Même message pour les deux erreurs de connexion                            | AUTH-U02                 |
+| B16 | Contrôle du propriétaire, sinon `403`                                      | GT-U03, GT-U04           |
+| B17 | Seul `completed` est modifiable                                            | GT-U05                   |
+| B18 | Réponse `401` sans jeton                                                   | AJ-U02                   |
+| B19 | Réponse `400` si l'identifiant est invalide                                | GT-U07                   |
+| B20 | Réponse `404` si la tâche n'existe pas                                     | GT-U07                   |
+| B21 | Seuls nom, adresse, NPA et lieu sont modifiables                           | PR-U04                   |
+| B22 | Réponse `401` sans jeton sur le profil                                     | PR-U05                   |
+| B23 | Cookie effacé avant l'envoi de la réponse                                  | PR-U06                   |
+| B24 | « Déconnexion »                                                            | E2E-01, E2E-02           |
+| B25 | Retour sur `/login` après la suppression                                   | E2E-03                   |
 
 B13 n'est pas corrigé. Il faudrait créer toute une fonction, avec l'envoi d'un email et une page de réinitialisation, et nous l'avons laissé hors périmètre.
 
@@ -620,7 +620,7 @@ Ce qui reste à faire, par ordre de priorité :
 
 ## j. CI/CD
 
-Le workflow est dans `.github/workflows/ci-cd.yml`. Il a été fusionné dans `main` le 23.12 avec la PR #49.
+Le workflow est dans `.github/workflows/ci-cd.yml`. Il a été fusionné dans `main` le 23.12.
 
 ### j.1 Actions nécessaires
 
@@ -648,7 +648,7 @@ L'audit ne regarde que les dépendances livrées en production, et bloque à par
 
 ### j.2 Schéma initial du workflow
 
-La première version date du 18.12 (`9ba45fc`). Elle utilisait MySQL, comme dans le cahier des charges, et se connectait au serveur en SSH.
+La première version date du 18.12. Elle utilisait MySQL, comme dans le cahier des charges, et se connectait au serveur en SSH.
 
 ```mermaid
 flowchart LR
@@ -666,7 +666,7 @@ flowchart LR
     OK -->|Oui, manuel| P[Build et production par SSH]
 ```
 
-Elle a été réécrite le 23.12 (`c8e88d1`), parce que l'application fournie utilise MongoDB. Un runner GitHub est maintenant installé sur le serveur. Comme c'est lui qui contacte GitHub, le workflow n'a plus besoin d'accès SSH.
+Elle a été réécrite le 23.12, parce que l'application fournie utilise MongoDB. Un runner GitHub est maintenant installé sur le serveur. Comme c'est lui qui contacte GitHub, le workflow n'a plus besoin d'accès SSH.
 
 ### j.3 Workflow actuel
 
@@ -717,12 +717,12 @@ Si le déploiement échoue, il n'y a pas de retour automatique à l'ancienne ver
 
 Quatre exécutions ont eu lieu le 23.12, toutes réussies.
 
-| Heure                                                                    | Déclencheur              | Commit    | Déploiement | Durée    |
-| ------------------------------------------------------------------------ | ------------------------ | --------- | ----------- | -------- |
-| [11:16](https://github.com/FeelTheAura/TodoApp/actions/runs/51307224314) | Pull request #49         | `95f066e` | Aucun       | 3 min 42 |
-| [12:11](https://github.com/FeelTheAura/TodoApp/actions/runs/51317831667) | Push sur `main` (fusion) | `dc668b3` | Staging     | 3 min 54 |
-| [12:15](https://github.com/FeelTheAura/TodoApp/actions/runs/51318521834) | Push sur `main`          | `4f0b08f` | Staging     | 3 min 15 |
-| [12:16](https://github.com/FeelTheAura/TodoApp/actions/runs/51318831938) | Lancement manuel         | `4f0b08f` | Production  | 4 min 50 |
+| Heure                                                                    | Déclencheur              | Déploiement | Durée    |
+| ------------------------------------------------------------------------ | ------------------------ | ----------- | -------- |
+| [11:16](https://github.com/FeelTheAura/TodoApp/actions/runs/51307224314) | Pull request             | Aucun       | 3 min 42 |
+| [12:11](https://github.com/FeelTheAura/TodoApp/actions/runs/51317831667) | Push sur `main` (fusion) | Staging     | 3 min 54 |
+| [12:15](https://github.com/FeelTheAura/TodoApp/actions/runs/51318521834) | Push sur `main`          | Staging     | 3 min 15 |
+| [12:16](https://github.com/FeelTheAura/TodoApp/actions/runs/51318831938) | Lancement manuel         | Production  | 4 min 50 |
 
 Voici l'exécution qui a déployé la production :
 
@@ -730,7 +730,7 @@ Voici l'exécution qui a déployé la production :
 
 Sur une pull request, les deux déploiements sont ignorés :
 
-![Exécution du workflow sur la PR #49](img/rapport/github-actions.png)
+![Exécution du workflow sur une pull request](img/rapport/github-actions.png)
 
 Durée des jobs de l'exécution de 12:16 :
 
@@ -764,14 +764,14 @@ Les deux déploiements fonctionnent : à la fin du script, l'API et la base ont 
 
 ### j.7 État par rapport au cahier des charges
 
-| Demande                                                        | État     |
-| -------------------------------------------------------------- | -------- |
-| Déploiement de test à chaque push sur `main`                   | Fait     |
-| Déploiement de production manuel                               | Fait     |
-| Audit, lint et tests sur 3 navigateurs                         | Fait     |
-| Jobs en parallèle et cache                                     | Fait     |
-| Serveur dédié                                                  | Fait     |
-| Optionnel : conflits de PR, triage des issues, Codecov, badges | Pas fait |
+| Demande                                                                   | État     |
+| ------------------------------------------------------------------------- | -------- |
+| Déploiement de test à chaque push sur `main`                              | Fait     |
+| Déploiement de production manuel                                          | Fait     |
+| Audit, lint et tests sur 3 navigateurs                                    | Fait     |
+| Jobs en parallèle et cache                                                | Fait     |
+| Serveur dédié                                                             | Fait     |
+| Optionnel : conflits de pull requests, triage des issues, Codecov, badges | Pas fait |
 
 ---
 
