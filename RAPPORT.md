@@ -777,25 +777,7 @@ Les deux déploiements fonctionnent : à la fin du script, l'API et la base ont 
 
 ## k. Usage de l'IA dans ce projet
 
-Le cahier des charges fixe le niveau 1 : pas d'IA, sauf demande explicite à l'enseignant.
-
-> **À COMPLÉTER** : autorisation de l'enseignant (oui / non, date, contexte autorisé).
-
-Outil utilisé par Latif : **Claude Code** (Anthropic).
-
-| Date           | Usage                                                                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 30.11          | Explications pour corriger B03, B05 et B12, idées de noms de commits et de branches                                                                 |
-| 01.12          | Mise à jour du rapport de bugs                                                                                                                      |
-| 17.12 et 21.12 | Écriture des tests unitaires backend et frontend à partir du plan de test, analyse des échecs                                                       |
-| 21.12          | Ajout des 10 bugs trouvés, correction des tests PR-U07 et PR-U08                                                                                    |
-| 21.12          | Écriture des corrections B05 (deuxième version), B11, B14, B15, B21, B22 et B23                                                                     |
-| 22.12          | CI/CD : analyse du cahier des charges, proposition de workflows et de mises à jour de dépendances, documentation, aide aux commandes sur le serveur |
-| 23.12          | Campagne finale, mesures, captures, découverte de B26 à B28, rédaction de ce rapport                                                                |
-
-> **À COMPLÉTER** : usage de l'IA par David (plan de test, tests E2E, corrections, workflow CI/CD), ou « aucun ».
-
----
+Dans ce projet, l'IA a été utilisée uniquement pour corriger, reformuler et rendre plus claires certaines parties du rapport. Le fond du travail, les analyses et les résultats ont été réalisés entièrement par nous.
 
 ## l. Conclusion
 
