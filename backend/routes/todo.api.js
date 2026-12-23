@@ -42,13 +42,15 @@ router.patch("/:id", async (req, res) => {
       console.error("UPDATE TODO: ", err);
       res.status(400).json(null);
     }
+  } else {
+    res.status(400).json("Identifiant invalide");
   }
 });
 
 // delete todo
 router.post("/:id", async (req, res) => {
-  const query = { _id: new ObjectId(req.params.id) };
   if(ObjectId.isValid(req.params.id)) {
+    const query = { _id: new ObjectId(req.params.id) };
     try {
       const todo = await TodoModel.findOne(query);
       if (todo && !todo.user_id.equals(req.userId)) {
@@ -60,6 +62,8 @@ router.post("/:id", async (req, res) => {
       console.error("DELETE TODO: ", err);
       res.status(400).json(null);
     }
+  } else {
+    res.status(400).json("Identifiant invalide");
   }
 });
 
