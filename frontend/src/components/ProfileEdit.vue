@@ -3,7 +3,6 @@ import * as Yup from 'yup';
 import { Form } from 'vee-validate';
 import { computed, ref } from 'vue';
 
-import router from '@/router';
 import type { User } from '@/shared/interfaces';
 import { useUser } from '@/shared/stores';
 import FormInput from '@/components/forms/FormInput.vue';
@@ -58,9 +57,7 @@ const onSubmit = async (formData: Record<string, any>) => {
 
 const onDelete = async () => {
   try {
-    await userStore.deleteUser().then(() => {
-      router.push('/register');
-    });
+    await userStore.deleteUser();
   } catch (e) {
     console.log(e);
   }

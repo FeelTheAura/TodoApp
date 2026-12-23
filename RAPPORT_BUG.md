@@ -26,3 +26,4 @@
 | Majeure | P2 | Sans être connecté, la lecture, la modification et la suppression du profil ne reçoivent jamais de réponse du serveur | Assigné (Latif) | Mon profil | ❌ Non |
 | Critique | P0 | La suppression d'un compte fait planter le serveur, qui devient indisponible pour tous les utilisateurs | Assigné (Latif) | Mon profil | ❌ Non |
 | Mineure | P3 | Le lien de déconnexion du menu contient une faute : "Déconnection" au lieu de "Déconnexion" | Assigné (David) | Menu | ✅ Oui |
+| Mineure | P3 | Après la suppression du compte, l'utilisateur arrive sur la page d'inscription au lieu de la page de connexion | Assigné (David) | Mon profil | ✅ Oui |
