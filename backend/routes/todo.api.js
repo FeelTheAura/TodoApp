@@ -37,6 +37,9 @@ router.patch("/:id", async (req, res) => {
       }
       let result = await TodoModel.updateOne(query, updates);
       console.log(result);
+      if (result.matchedCount === 0) {
+        return res.status(404).json("Tâche introuvable");
+      }
       res.status(200).json(result);
     } catch (err) {
       console.error("UPDATE TODO: ", err);
