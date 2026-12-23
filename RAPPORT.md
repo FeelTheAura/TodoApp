@@ -43,9 +43,9 @@ Le résultat, comparé au code de départ :
 | ------------------------ | ------- | ----------------------------------------- |
 | Tests unitaires réussis  | 20 / 46 | 46 / 46                                   |
 | Scénarios E2E réussis    | 0 / 3   | 3 / 3 sur Chrome, Firefox et Edge (en CI) |
-| Bugs du rapport corrigés | 0 / 25  | 24 / 25                                   |
+| Bugs du rapport corrigés | 0 / 26  | 25 / 26                                   |
 
-Le 23.12, pendant la campagne finale, nous avons encore trouvé trois défauts, qui ne sont pas corrigés. Le plus grave (B26) est critique : après la déconnexion, l'ancien jeton permet toujours de lire, modifier et supprimer le compte. Les deux autres sont mineurs : un débordement de 8 px sur mobile (B27) et des fautes sur la page de login (B28).
+Le 23.12, pendant la campagne finale, nous avons encore trouvé trois défauts. Le plus grave (B26) était critique : après la déconnexion, l'ancien jeton permettait toujours de lire, modifier et supprimer le compte. Il a été corrigé le jour même. Les deux autres sont mineurs et restent ouverts : un débordement de 8 px sur mobile (B27) et des fautes sur la page de login (B28).
 
 ---
 
@@ -116,15 +116,16 @@ Cela a donné 12 bugs. B04 s'est ajouté le 03.12.
 | B23 | Critique | P0       | La suppression d'un compte fait planter le serveur                         | Latif        | Oui     |
 | B24 | Mineure  | P3       | Faute « Déconnection » dans le menu                                        | David        | Oui     |
 | B25 | Mineure  | P3       | Après suppression du compte, on arrive sur l'inscription au lieu du login  | David        | Oui     |
+| B26 | Critique | P0       | Après la déconnexion, l'ancien jeton marche encore sur le profil           | David        | Oui     |
 
-B01 à B13 viennent des tests manuels et de l'utilisation de l'application. Les tests unitaires ont ensuite révélé B14 à B23 (21.12), et B24 et B25 ont été ajoutés le 23.12.
+B01 à B13 viennent des tests manuels et de l'utilisation de l'application. Les tests unitaires ont ensuite révélé B14 à B23 (21.12), et B24 à B26 ont été ajoutés le 23.12.
 
 |           | P0    | P1    | P2    | P3    | Total  |
 | --------- | ----- | ----- | ----- | ----- | ------ |
-| Critique  | 5     | –     | –     | –     | **5**  |
+| Critique  | 6     | –     | –     | –     | **6**  |
 | Majeure   | –     | 4     | 5     | 1     | **10** |
 | Mineure   | –     | –     | 3     | 7     | **10** |
-| **Total** | **5** | **4** | **8** | **8** | **25** |
+| **Total** | **6** | **4** | **8** | **8** | **26** |
 
 ## d. Stratégie et plans de tests
 
@@ -180,7 +181,7 @@ Pour chaque bug, on écrit d'abord un test qui échoue. On corrige, et le test d
 
 | Risque                                                    | Impact | État au 23.12                                   |
 | --------------------------------------------------------- | ------ | ----------------------------------------------- |
-| Jeton encore valable après la déconnexion                 | Élevé  | Réglé pour les tâches, pas pour le profil (B26) |
+| Jeton encore valable après la déconnexion                 | Élevé  | Réglé (B01, B26)                                |
 | Tâches accessibles sans jeton ou par un autre utilisateur | Élevé  | Réglé (B01, B16)                                |
 | Champs modifiables sans filtrage                          | Élevé  | Réglé (B17, B21)                                |
 | Clé privée JWT présente dans un dépôt public              | Élevé  | Ouvert : la sortir du dépôt et la régénérer     |
@@ -464,6 +465,8 @@ Les 26 échecs de la première campagne étaient attendus : les tests font resso
 
 Pour B02, le scénario E2E-02 s'arrêtait d'abord sur la faute « Déconnection » (B24). En acceptant cette faute, il échoue bien parce que la page reste sur `/` au lieu d'aller sur `/login`.
 
+B26 n'est pas dans ce tableau : il a été trouvé le 23.12, avec un script qui réutilise l'ancien jeton après la déconnexion. Depuis la correction, le même script reçoit bien `401` à la lecture, à la modification et à la suppression du profil.
+
 ### g.3 Tests E2E
 
 | Version | Navigateur   | Cypress | Lieu                                                                  | Résultat              |
@@ -553,6 +556,7 @@ Côté backend, `index.js` et `database/index.js` ne sont pas chargés par les t
 | B23 | Cookie effacé avant l'envoi de la réponse                                  | PR-U06                   |
 | B24 | « Déconnexion »                                                            | E2E-01, E2E-02           |
 | B25 | Retour sur `/login` après la suppression                                   | E2E-03                   |
+| B26 | Même contrôle du jeton pour le profil que pour les tâches                  | Script                   |
 
 B13 n'est pas corrigé. Il faudrait créer toute une fonction, avec l'envoi d'un email et une page de réinitialisation, et nous l'avons laissé hors périmètre.
 
@@ -592,8 +596,8 @@ B06 et B03 : Message de succès et confirmation de suppression
 | --------------------------------------- | ----------------------------------- |
 | Tests unitaires                         | 46 / 46 réussis                     |
 | Tests E2E en CI (Chrome, Firefox, Edge) | 3 / 3 réussis sur chaque navigateur |
-| Bugs du rapport                         | 24 / 25 corrigés, B13 ouvert        |
-| Défauts du 23.12                        | 3 ouverts, dont 1 critique (B26)    |
+| Bugs du rapport                         | 25 / 26 corrigés, B13 ouvert        |
+| Défauts mineurs du 23.12                | 2 ouverts (B27, B28)                |
 
 ### i.2 Critères de sortie
 
@@ -601,17 +605,17 @@ B06 et B03 : Message de succès et confirmation de suppression
 | ------------------------------------- | --------- | --------------------------------------------- |
 | Tous les tests passent en CI          | Oui       | Sur `main`, le 23.12                          |
 | P0 et P1 relus par une autre personne | Non       | Aucune relecture enregistrée sur GitHub       |
-| Aucun bug P0 ou P1 ouvert             | Non       | B26 est ouvert                                |
+| Aucun bug P0 ou P1 ouvert             | Oui       | B26, le dernier, a été corrigé le 23.12       |
 | Tests manuels sur Chrome et Firefox   | En partie | Contrôles du 23.12 faits sur Chrome seulement |
 
 ### i.3 Conclusion des tests
 
-24 bugs sur 25 sont corrigés, mais deux critères de sortie ne sont pas atteints et un autre ne l'est qu'en partie. L'application a été déployée en production le 23.12 pour valider le workflow, avec B26 encore ouvert. Pour une vraie livraison, il faudrait d'abord régler ce bug et retirer la clé privée du dépôt.
+25 bugs sur 26 sont corrigés et il ne reste aucun bug P0 ou P1. Un critère de sortie n'est pas atteint, la relecture des corrections, et un autre ne l'est qu'en partie. La production a été redéployée le 23.12 avec la correction de B26. Avant une vraie livraison, il faudrait encore retirer la clé privée du dépôt.
 
 Ce qui reste à faire, par ordre de priorité :
 
-1. Corriger B26 et ajouter un test sur les routes du profil.
-2. Sortir la clé JWT du dépôt et la régénérer.
+1. Sortir la clé JWT du dépôt et la régénérer.
+2. Ajouter au dépôt un test de l'ancien jeton sur les routes du profil (B26).
 3. Stabiliser E2E-01.
 4. Ajouter les E2E manquants : cas d'erreur, « À propos », mode clair / sombre.
 5. Corriger les défauts mineurs B27 et B28.
@@ -715,7 +719,7 @@ Si le déploiement échoue, il n'y a pas de retour automatique à l'ancienne ver
 
 ### j.5 Exécutions sur GitHub Actions
 
-Quatre exécutions ont eu lieu le 23.12, toutes réussies.
+Voici les quatre premières exécutions, le 23.12, toutes réussies. D'autres ont suivi, elles aussi réussies.
 
 | Heure                                                                    | Déclencheur              | Déploiement | Durée    |
 | ------------------------------------------------------------------------ | ------------------------ | ----------- | -------- |
@@ -747,8 +751,8 @@ Durée des jobs de l'exécution de 12:16 :
 
 | Environnement | Adresse                   | Déployé le 23.12 à | Déclencheur      | Statut |
 | ------------- | ------------------------- | ------------------ | ---------------- | ------ |
-| Staging       | `http://172.26.1.37:3001` | 12:15, puis 12:18  | Push sur `main`  | Réussi |
-| Production    | `http://172.26.1.37:3000` | 12:21              | Lancement manuel | Réussi |
+| Staging       | `http://172.26.1.37:3001` | 12:15, 12:18, 12:50, 14:09 | Push sur `main`  | Réussi |
+| Production    | `http://172.26.1.37:3000` | 12:21, puis 13:42  | Lancement manuel | Réussi |
 
 Les adresses sont privées : le site ne s'ouvre que depuis le réseau interne.
 
@@ -781,7 +785,7 @@ Dans ce projet, l'IA a été utilisée pour corriger, reformuler et rendre plus 
 
 ## l. Conclusion
 
-Au départ, 20 tests sur 46 passaient. Ils passent tous aujourd'hui, et 24 bugs sur 25 sont corrigés.
+Au départ, 20 tests sur 46 passaient. Ils passent tous aujourd'hui, et 25 bugs sur 26 sont corrigés.
 
 Les tests unitaires ont trouvé 10 bugs que nous n'avions pas vus à la main, dont 4 critiques. L'un d'eux faisait planter le serveur dès qu'un utilisateur supprimait son compte. Ils ont aussi montré qu'une de nos corrections, celle du NPA, était mauvaise.
 
