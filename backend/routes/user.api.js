@@ -1,31 +1,14 @@
 const router = require("express").Router();
-const { ObjectId } = require('mongoose').Types;
 const bcrypt = require("bcrypt");
-const jsonwebtoken = require("jsonwebtoken");
 
 const UserModel = require("../database/models/user.model");
-const { keyPub } = require("../env/keys");
 const TodoModel = require("../database/models/todo.model");
+const requireAuth = require("./auth.middleware");
 
 const cleanUser = (user) => {
   // eslint-disable-next-line no-unused-vars
   const { password, ...cleanedUser } = user.toObject();
   return cleanedUser;
-};
-
-// Vérifie le jeton : absent, invalide ou expiré → 401, sinon l'id est disponible dans req.userId
-const requireAuth = (req, res, next) => {
-  try {
-    const { sub } = jsonwebtoken.verify(req.cookies?.token, keyPub);
-    if (!ObjectId.isValid(sub)) {
-      throw new Error("identifiant invalide dans le jeton");
-    }
-    req.userId = new ObjectId(sub);
-  } catch (err) {
-    console.error("AUTH: ", err.message);
-    return res.status(401).json("Vous devez être connecté");
-  }
-  next();
 };
 
 // create a new user
