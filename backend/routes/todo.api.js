@@ -31,6 +31,10 @@ router.patch("/:id", async (req, res) => {
       $set: { completed: req.body.completed }
     };
     try {
+      const todo = await TodoModel.findOne(query);
+      if (todo && !todo.user_id.equals(req.userId)) {
+        return res.status(403).json(null);
+      }
       let result = await TodoModel.updateOne(query, updates);
       console.log(result);
       res.status(200).json(result);
@@ -46,6 +50,10 @@ router.post("/:id", async (req, res) => {
   const query = { _id: new ObjectId(req.params.id) };
   if(ObjectId.isValid(req.params.id)) {
     try {
+      const todo = await TodoModel.findOne(query);
+      if (todo && !todo.user_id.equals(req.userId)) {
+        return res.status(403).json(null);
+      }
       await TodoModel.findOneAndDelete(query);
       res.status(200).json(null);
     } catch (err) {
