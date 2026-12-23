@@ -24,10 +24,14 @@ describe('E2E-01 – Account creation, login, profile management, logout', () =>
     cy.contains(email).should('be.visible');
 
     // Edit profile
-    cy.get('input[name="name"]').clear().type('Latif Krasniqi');
-    cy.get('input[name="address"]').clear().type('Chemin du Croset 13E');
-    cy.get('input[name="zip"]').clear().type('1024');
-    cy.get('input[name="location"]').clear().type('Ecublens');
+    cy.get('input[name="name"]').clear();
+    cy.get('input[name="name"]').type('Latif Krasniqi');
+    cy.get('input[name="address"]').clear();
+    cy.get('input[name="address"]').type('Chemin du Croset 13E');
+    cy.get('input[name="zip"]').clear();
+    cy.get('input[name="zip"]').type('1024');
+    cy.get('input[name="location"]').clear();
+    cy.get('input[name="location"]').type('Ecublens');
     cy.contains('button', 'Modifier').click();
 
     // Edits are kept after reload

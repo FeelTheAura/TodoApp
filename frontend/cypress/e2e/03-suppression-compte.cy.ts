@@ -29,11 +29,8 @@ describe('E2E-03 – Account creation, login, todo, account deletion', () => {
     cy.location('pathname').should('eq', '/profile');
 
     // Delete the account: a confirmation is asked and accepted
-    cy.window().then((win) => {
-      cy.stub(win, 'confirm').as('confirm').returns(true);
-    });
     cy.contains('a', 'Supprimer votre compte').click();
-    cy.get('@confirm').should('have.been.calledOnce');
+    cy.contains('button', 'Supprimer définitivement').click();
     cy.location('pathname').should('eq', '/login');
     cy.get('.profile-menu').should('not.exist');
 
