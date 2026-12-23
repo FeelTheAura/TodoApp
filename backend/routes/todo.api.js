@@ -28,30 +28,45 @@ router.patch("/:id", async (req, res) => {
   if(ObjectId.isValid(req.params.id)) {
     const query = { _id: new ObjectId(req.params.id) };
     const updates = {
-      $set: req.body
+      $set: { completed: req.body.completed }
     };
     try {
+      const todo = await TodoModel.findOne(query);
+      if (todo && !todo.user_id.equals(req.userId)) {
+        return res.status(403).json(null);
+      }
       let result = await TodoModel.updateOne(query, updates);
       console.log(result);
+      if (result.matchedCount === 0) {
+        return res.status(404).json("Tâche introuvable");
+      }
       res.status(200).json(result);
     } catch (err) {
       console.error("UPDATE TODO: ", err);
       res.status(400).json(null);
     }
+  } else {
+    res.status(400).json("Identifiant invalide");
   }
 });
 
 // delete todo
 router.post("/:id", async (req, res) => {
-  const query = { _id: new ObjectId(req.params.id) };
   if(ObjectId.isValid(req.params.id)) {
+    const query = { _id: new ObjectId(req.params.id) };
     try {
+      const todo = await TodoModel.findOne(query);
+      if (todo && !todo.user_id.equals(req.userId)) {
+        return res.status(403).json(null);
+      }
       await TodoModel.findOneAndDelete(query);
       res.status(200).json(null);
     } catch (err) {
       console.error("DELETE TODO: ", err);
       res.status(400).json(null);
     }
+  } else {
+    res.status(400).json("Identifiant invalide");
   }
 });
 

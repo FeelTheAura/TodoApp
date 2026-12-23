@@ -49,9 +49,7 @@ describe('Plan 2 – Authentification (API)', () => {
     expect(unknownEmail.body).toBe(wrongPassword.body);
   });
 
-  // La déconnexion n'appelle aucune route serveur : logout() (auth.service.ts) efface seulement
-  // le cookie dans le navigateur avec document.cookie = 'token=; Max-Age=0'.
-  // Le serveur n'est pas prévenu : un jeton copié avant la déconnexion reste donc valable.
+  // La déconnexion invalide côté serveur tous les jetons déjà émis (tokenVersion).
   // Un test par action : sinon le premier échec masquerait les suivants.
   describe('AUTH-U03 : jeton réutilisé après la déconnexion', () => {
     let oldCookie;
@@ -65,9 +63,7 @@ describe('Plan 2 – Authentification (API)', () => {
       const user = await UserModel.findOne({ email: ALICE });
       todo = await TodoModel.create({ text: TODO_TEXT, completed: false, user_id: user._id });
 
-      // Déconnexion : même effet que logout() côté frontend
-      // (Expires au lieu de Max-Age, que le gestionnaire de cookies de Supertest ignore)
-      browser.jar.setCookie(`token=; Expires=${new Date(0).toUTCString()}`, '127.0.0.1', '/');
+      await browser.post('/api/auth/logout').timeout(1000).expect(200);
       expect(browser.jar.getCookies({ domain: '127.0.0.1', path: '/' })).toHaveLength(0);
     });
 
