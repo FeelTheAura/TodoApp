@@ -777,7 +777,7 @@ Les deux déploiements fonctionnent : à la fin du script, l'API et la base ont 
 
 ## k. Usage de l'IA dans ce projet
 
-Dans ce projet, l'IA a été utilisée uniquement pour corriger, reformuler et rendre plus claires certaines parties du rapport. Le fond du travail, les analyses et les résultats ont été réalisés entièrement par nous.
+Dans ce projet, l'IA a été utilisée pour corriger, reformuler et rendre plus claires certaines parties du rapport, ainsi que pour réaliser les schémas présents dans le document. Le fond du travail, les analyses et les résultats ont été réalisés entièrement par nous.
 
 ## l. Conclusion
 
