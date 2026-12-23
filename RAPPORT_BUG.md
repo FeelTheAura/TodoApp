@@ -25,3 +25,4 @@
 | Critique | P0 | En appelant directement le serveur, on peut changer l'email et le mot de passe d'un compte sans vérification, et le nouveau mot de passe est enregistré en clair | Assigné (Latif) | Mon profil | ❌ Non |
 | Majeure | P2 | Sans être connecté, la lecture, la modification et la suppression du profil ne reçoivent jamais de réponse du serveur | Assigné (Latif) | Mon profil | ❌ Non |
 | Critique | P0 | La suppression d'un compte fait planter le serveur, qui devient indisponible pour tous les utilisateurs | Assigné (Latif) | Mon profil | ❌ Non |
+| Mineure | P3 | Le lien de déconnexion du menu contient une faute : "Déconnection" au lieu de "Déconnexion" | Assigné (David) | Menu | ✅ Oui |

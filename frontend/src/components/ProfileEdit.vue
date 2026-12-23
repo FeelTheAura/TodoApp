@@ -8,7 +8,6 @@ import type { User } from '@/shared/interfaces';
 import { useUser } from '@/shared/stores';
 import FormInput from '@/components/forms/FormInput.vue';
 import { flashMessage } from '@smartweb/vue-flash-message';
-import { ShareIcon } from '@heroicons/vue/24/outline';
 
 const userStore = useUser();
 const { currentUser } = userStore;
