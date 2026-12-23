@@ -28,7 +28,7 @@ router.patch("/:id", async (req, res) => {
   if(ObjectId.isValid(req.params.id)) {
     const query = { _id: new ObjectId(req.params.id) };
     const updates = {
-      $set: req.body
+      $set: { completed: req.body.completed }
     };
     try {
       const todo = await TodoModel.findOne(query);

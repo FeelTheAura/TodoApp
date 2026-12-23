@@ -18,7 +18,7 @@
 | Mineure | P3 | Quand l'email est déjà utilisé, le message d'erreur contient une faute : "exist déjà!" au lieu de "existe déjà" | Assigné (Latif) | Signup | ❌ Non |
 | Majeure | P1 | À la connexion, le message d'erreur n'est pas le même selon que l'email existe ou non, ce qui permet de savoir si un compte existe | Assigné (Latif) | Login | ❌ Non |
 | Critique | P0 | Un utilisateur connecté peut cocher ou supprimer les tâches d'un autre utilisateur | Assigné (David) | Accueil | ✅ Oui |
-| Critique | P0 | En appelant directement le serveur, on peut changer le texte d'une tâche ou l'attribuer à un autre utilisateur | Assigné (David) | Accueil | ❌ Non |
+| Critique | P0 | En appelant directement le serveur, on peut changer le texte d'une tâche ou l'attribuer à un autre utilisateur | Assigné (David) | Accueil | ✅ Oui |
 | Majeure | P2 | Sans être connecté, l'ajout d'une tâche ne reçoit jamais de réponse du serveur | Assigné (David) | Accueil | ✅ Oui |
 | Majeure | P2 | La modification d'une tâche avec un identifiant invalide ne reçoit jamais de réponse du serveur | Assigné (David) | Accueil | ❌ Non |
 | Majeure | P2 | La modification d'une tâche qui n'existe pas est signalée comme réussie au lieu de renvoyer une erreur | Assigné (David) | Accueil | ❌ Non |
