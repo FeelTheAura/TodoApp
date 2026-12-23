@@ -6,8 +6,9 @@ let mongo;
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
   const uri = mongo.getUri();
-  await mongoose.connect(uri);
-});
+  // Jest bloque l'import() dynamique avec lequel le driver MongoDB charge le module os
+  await mongoose.connect(uri, { runtimeAdapters: { os: require('os') } });
+}, 60000);
 
 beforeEach(async () => {
   const collections = mongoose.connection.collections;

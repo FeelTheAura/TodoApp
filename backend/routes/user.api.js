@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const ObjectId = require('mongodb').ObjectId;
+const { ObjectId } = require('mongoose').Types;
 const bcrypt = require("bcrypt");
 const jsonwebtoken = require("jsonwebtoken");
 

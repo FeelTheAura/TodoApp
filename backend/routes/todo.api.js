@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const ObjectId = require('mongodb').ObjectId;
+const { ObjectId } = require('mongoose').Types;
 
 const TodoModel = require("../database/models/todo.model");
 const requireAuth = require("./auth.middleware");

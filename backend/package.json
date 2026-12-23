@@ -18,13 +18,12 @@
     "cookie-parser": "^1.4.7",
     "express": "^4.21.1",
     "jsonwebtoken": "^9.0.2",
-    "mongodb": "^6.9.0",
-    "mongodb-memory-server": "^10.1.2",
-    "mongoose": "^8.7.2"
+    "mongoose": "^9.13.6"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
     "jest": "^29.7.0",
+    "mongodb-memory-server": "^12.1.0",
     "supertest": "^7.0.0"
   },
   "jest": {
@@ -42,7 +41,8 @@
   },
   "config": {
     "mongodbMemoryServer": {
-      "debug": "0"
+      "debug": "0",
+      "version": "8.0.40"
     }
   }
 }

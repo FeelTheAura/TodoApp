@@ -3,231 +3,203 @@ name: CI/CD Todo App
 on:
   push:
     branches: [main]
-  workflow_dispatch: # "Run workflow" button in the Actions tab
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # manual production deployment
+
+permissions:
+  contents: read
 
 env:
-  NODE_VERSION: 20
-  # Test database used by the backend tests and the E2E tests
-  DB_HOST: 127.0.0.1
-  DB_PORT: 3306
-  DB_USER: root
-  DB_PASSWORD: root
-  DB_NAME: todo_test
+  NODE_VERSION: 22 # same major version as the server
+  MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
 
 jobs:
-  # Audit + lint, backend and frontend in parallel
   quality:
     name: ${{ matrix.check }} (${{ matrix.app }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         app: [backend, frontend]
         check: [audit, lint]
     defaults:
       run:
         working-directory: ${{ matrix.app }}
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+      MONGOMS_DISABLE_POSTINSTALL: 1
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm # caches ~/.npm, keyed on the lock file
+          cache: npm
           cache-dependency-path: ${{ matrix.app }}/package-lock.json
 
-      - name: npm audit
+      # Only the dependencies shipped to production can block a deployment
+      - name: Audit
         if: matrix.check == 'audit'
-        run: npm audit --audit-level=high
+        run: npm audit --omit=dev --audit-level=high
 
-      - name: Install dependencies
-        if: matrix.check == 'lint'
-        run: npm ci
-
+      # "npm run lint" fixes files in the frontend, the CI must only report errors
       - name: Lint
         if: matrix.check == 'lint'
-        run: npm run lint
+        run: |
+          npm ci
+          npx eslint .
 
-  # Backend unit tests (Jest + Supertest) against a real MySQL
   backend-test:
+    name: unit tests (backend)
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: todo_test
-        ports:
-          - 3306:3306
-        # Wait until MySQL really accepts connections
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -proot"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: backend/package-lock.json
-
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.MONGOMS_DOWNLOAD_DIR }}
+          key: mongodb-${{ runner.os }}-${{ hashFiles('backend/package.json') }}
       - run: npm ci
+      - run: npm run test:ci
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-backend
+          path: backend/coverage
 
-      # Create the tables
-      - name: Init database
-        run: mysql -h 127.0.0.1 -uroot -proot todo_test < ../database/init.sql
+  frontend-test:
+    name: unit tests (frontend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx vitest run
 
-      - name: Run tests
-        run: npm test
+  build:
+    name: build (frontend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: frontend/dist
 
-  # Frontend E2E tests
+  # Tests the same build that is deployed afterwards
   e2e:
     name: e2e (${{ matrix.browser }})
+    needs: build
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         browser: [chrome, firefox, edge]
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: todo_test
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -proot"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: |
             backend/package-lock.json
             frontend/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.MONGOMS_DOWNLOAD_DIR }}
+          key: mongodb-${{ runner.os }}-${{ hashFiles('backend/package.json') }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: frontend/dist
 
       - name: Install backend
-        run: npm ci
         working-directory: backend
-
-      - name: Init database
-        run: mysql -h 127.0.0.1 -uroot -proot todo_test < database/init.sql
-
-      # The official action installs the frontend, caches the Cypress binary,
-      # starts the API + the frontend, waits for them, then runs the tests
-      - name: Cypress run
-        uses: cypress-io/github-action@v6
-        with:
-          working-directory: frontend
-          browser: ${{ matrix.browser }}
-          start: npm run dev, npm --prefix ../backend start
-          wait-on: "http://localhost:5173, http://localhost:3000"
-          wait-on-timeout: 120
-
-  # Deployments (only if ALL previous jobs succeeded)
-  deploy-staging:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [quality, backend-test, e2e]
-    runs-on: ubuntu-latest
-    environment: staging # loads vars/secrets of staging
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      # Build the Vue app with the API URL of the target environment
-      - name: Build frontend
+        run: npm ci
+      - name: Install frontend
         working-directory: frontend
-        env:
-          VITE_API_URL: ${{ vars.API_URL }}
+        run: npm ci
+
+      - name: Start the application
         run: |
-          npm ci
-          npm run build
+          (cd backend && node index.js > ../backend.log 2>&1 &)
+          (cd frontend && npx vite preview --host 127.0.0.1 --port 4173 > ../frontend.log 2>&1 &)
+          timeout 60 bash -c 'until grep -q Connected backend.log; do sleep 1; done' || { cat backend.log; exit 1; }
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:4173 > /dev/null; do sleep 1; done' || { cat frontend.log; exit 1; }
 
-      # Copy the backend sources and the built frontend to the server
-      - name: Copy files to server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          source: "backend,frontend/dist"
-          target: ${{ vars.DEPLOY_PATH }}
-          rm: false # keep the server-side .env file
+      - name: Cypress
+        working-directory: frontend
+        run: npx cypress run --e2e --browser ${{ matrix.browser }}
 
-      # Install production dependencies and start the API with pm2
-      - name: Restart application
-        uses: appleboy/ssh-action@v1
+      - uses: actions/upload-artifact@v7
+        if: failure()
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            set -e
-            cd ${{ vars.DEPLOY_PATH }}/backend
-            npm ci --omit=dev
-            pm2 restart todo-staging \
-              || pm2 start npm --name todo-staging -- start
-            pm2 save
+          name: e2e-${{ matrix.browser }}
+          path: |
+            frontend/cypress/screenshots
+            backend.log
+            frontend.log
+
+  deploy-staging:
+    if: github.event_name == 'push'
+    needs: [quality, backend-test, frontend-test, e2e]
+    runs-on: [self-hosted, todo-vm]
+    concurrency: deploy-staging
+    environment:
+      name: staging
+      url: http://172.26.1.37:3001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: bash .github/scripts/deploy.sh todo-staging /home/admin/todo-staging 3001
+
   deploy-production:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: [quality, backend-test, e2e]
-    runs-on: ubuntu-latest
-    environment: production # loads vars/secrets of production
+    needs: [quality, backend-test, frontend-test, e2e]
+    runs-on: [self-hosted, todo-vm]
+    concurrency: deploy-production
+    environment:
+      name: production
+      url: http://172.26.1.37:3000
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      # Build the Vue app with the API URL of the target environment
-      - name: Build frontend
-        working-directory: frontend
-        env:
-          VITE_API_URL: ${{ vars.API_URL }}
-        run: |
-          npm ci
-          npm run build
-
-      # Copy the backend sources and the built frontend to the server
-      - name: Copy files to server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          source: "backend,frontend/dist"
-          target: ${{ vars.DEPLOY_PATH }}
-          rm: false # keep the server-side .env file
-
-      # Install production dependencies and start the API with pm2
-      - name: Restart application
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            set -e
-            cd ${{ vars.DEPLOY_PATH }}/backend
-            npm ci --omit=dev
-            pm2 restart todo-production \
-              || pm2 start npm --name todo-production -- start
-            pm2 save
+          name: dist
+          path: dist
+      - run: bash .github/scripts/deploy.sh todo-production /home/admin/todo-prod 3000
